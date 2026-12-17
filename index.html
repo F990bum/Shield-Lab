@@ -1,0 +1,150 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shield Lab · 보안 탐정단</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#202942;font:15px/1.65 "Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1040px;width:93%;margin:auto;padding-bottom:40px}header,.row,.route{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:23px 0}strong{font:800 22px Arial;letter-spacing:-1px}strong span{background:#5146bd;color:white;padding:6px 10px;border-radius:12px;margin-right:9px}button,select{font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #dce0eb;border-radius:13px;padding:10px 15px;transition:.16s}button:hover{border-color:#7266ce;transform:translateY(-2px)}button:focus-visible{outline:3px solid #998aff}button:disabled{opacity:.48;transform:none;cursor:default}select{padding:6px 10px}label,small,footer,.sub{font-size:13px;color:#626b82}b{color:#5146bd}nav,.cards,.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}nav button{font-weight:bold;text-align:left}nav .active,.picked{background:#edeaff;border-color:#8376db;color:#483ba8}section{background:white;border:1px solid #e3e5ee;border-radius:23px;margin:16px 0;padding:24px}.hero{background:#eeebff;display:flex;align-items:center;justify-content:space-between;border:0;padding:24px 30px}.hero svg{width:155px;flex-shrink:0}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px);line-height:1.4;letter-spacing:-1px;margin:5px 0}h2{font-size:19px;letter-spacing:-.6px}p{color:#525d77}.cards{margin:16px 0}.cards button{text-align:left;padding:17px;font-weight:bold;font-size:16px;display:flex;gap:10px;align-items:center}.cards span{display:grid;place-items:center;flex-shrink:0;background:#f1f2f8;color:#525c76;width:32px;height:32px;border-radius:11px}.picked span,.go{background:#5146bd;color:white;border-color:#5146bd}.go{font-weight:bold;min-width:155px}.route{flex-wrap:nowrap;margin:15px 0;gap:5px}.route button{flex:1;border:0;background:#f3f5f9;padding:10px 3px;font-size:14px}.route .now{background:#ded9ff;color:#423696;font-weight:bold}.route .past{color:#126c5b;background:#e4f6ee}.box{background:#f6f7fb;padding:17px;border-radius:14px;margin:12px 0}.box p{margin:5px 0;color:#263250;font-size:16px}.pair{grid-template-columns:1fr 1fr}.pair>div{min-width:0}pre{font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6fa;border-radius:12px;padding:15px;margin:8px 0}#source{background:#24293d;color:#eef0ff}details{margin-top:12px}summary{cursor:pointer;font-weight:bold}.mini{font-size:13px;padding:7px 11px}.record{width:100%;display:block;text-align:left;margin-top:6px}.track{display:flex;gap:4px}.track i{background:#dce0eb;border-radius:10px;width:16px;height:6px}.track .won{background:#5146bd}#list{max-height:245px;overflow:auto}#feedback{color:#38476a;margin:10px 0}footer{margin-top:20px} [hidden]{display:none!important}@media(max-width:680px){.hero svg{width:78px}.hero,section{padding:16px}.cards,.pair{grid-template-columns:1fr}.cards button{padding:9px}.cards,nav{gap:7px}nav button{padding:9px;font-size:13px}.route button{font-size:12px}.route{gap:2px}header{gap:8px}strong{font-size:19px}.track{display:none}.go{min-width:120px}header label{font-size:12px}}
+</style>
+<main>
+<header><strong><span>S</span>Shield Lab</strong><div class="row"><div class="track" id="track"></div><b id="score"></b><label>보안 수준 <select id="level" onchange="level=this.selectedIndex;resetRound()"><option>낮음</option><option selected>보통</option><option>높음</option></select></label></div></header>
+<nav id="tabs"></nav>
+<section class="hero"><div><b id="tag"></b><h1 id="title"></h1><p id="goal"></p></div>
+<svg viewBox="0 0 180 130" aria-hidden="true"><g transform="rotate(-9 90 65)"><rect x="20" y="21" width="125" height="89" rx="20" fill="#b9aff6"/><rect x="15" y="15" width="125" height="89" rx="20" fill="white" stroke="#42378a" stroke-width="3"/><path d="M16 39h123" stroke="#42378a" stroke-width="3"/><circle cx="31" cy="28" r="4" fill="#ff967e"/><circle cx="44" cy="28" r="4" fill="#f9ce65"/><circle cx="57" cy="28" r="4" fill="#72c9ac"/><path d="M36 60h35M36 75h52M36 88h21" stroke="#b9aff6" stroke-width="7" stroke-linecap="round"/></g><path d="M139 91l24 24" stroke="#42378a" stroke-width="15" stroke-linecap="round"/><circle cx="118" cy="70" r="32" fill="#ace5d3" stroke="#42378a" stroke-width="6"/><path d="M106 67v4m23-4v4m-16 9q5 5 10 0" fill="none" stroke="#413786" stroke-width="4" stroke-linecap="round"/></svg></section>
+<section><div class="row"><h2>어떤 상황을 조사할까요?</h2><small id="policy"></small></div><div id="choices" class="cards"></div>
+<div class="row"><p id="hint"></p><button class="go" id="launch" onclick="begin()">조사 시작 →</button></div></section>
+<section id="lab" hidden>
+<div class="row"><h2>요청의 이동 경로</h2><button class="mini" id="toggle" onclick="showCode()">〈/〉 실행 코드 보기</button></div>
+<div class="route" id="route"></div><div class="box" aria-live="polite"><b id="stage"></b><p id="story"></p><div id="feedback"></div><div id="answers" class="row"></div></div>
+<div id="codebox" hidden><small id="values"></small><pre id="source"></pre></div>
+<div class="row"><button class="mini" id="back" onclick="go(pos-1)">← 이전</button><button class="go" id="next" onclick="advance()"></button></div>
+<details id="raw"><summary>주고받은 HTTP 메시지 보기</summary><div class="pair"><div><b>브라우저가 보낸 요청</b><pre id="req"></pre></div><div><b>서버가 보낸 응답</b><pre id="res"></pre></div></div></details>
+</section>
+<section><div class="row"><h2>조사 노트 <small id="count"></small></h2><button class="mini" onclick="save()">기록 저장 ↓</button></div><p id="compare"></p><div id="list"></div></section>
+<footer>교육용 가상 실습 · 실제 서버 연결이나 SQL 실행 없이 브라우저에서 동작합니다. 코드는 이 게임이 실행한 JavaScript입니다. 새로고침하면 진행 기록이 지워집니다.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const levels=['낮음','보통','높음']
+const labs=[
+ {tab:'로그인 실패',title:'비밀번호가 틀리면 어디서 멈출까?',desc:'같은 학생의 로그인 성공과 실패를 비교하세요. 서버가 브라우저에 돌려주는 정보에 주목하세요.',field:'가상 로그인 사례',choices:['비밀번호 불일치','로그인 성공','등록되지 않은 계정'],policies:['실패 이유 구분','실패 문구 통일','문구 통일 + 감사 기록'],tip:'인증은 누구인지 확인하는 과정입니다. 실패 이유를 통일하면 계정의 존재 여부를 응답으로 구분하기 어려워집니다.'},
+ {tab:'IDOR · 접근 권한',title:'로그인한 학생에게 어떤 문서를 보여줄까?',desc:'서로 다른 소유자의 문서를 요청한 두 가지 기록을 비교하세요. 문서별 권한 검사가 빠졌을 때 어떤 응답이 나오는지 확인할 수 있습니다.',field:'가상 열람 사례',choices:['다른 학생의 비공개 문서','내 비공개 문서','모두에게 공개된 문서'],policies:['로그인만 확인','문서별 권한 검사','권한 검사 + 존재 숨김'],tip:'IDOR는 서버가 요청한 대상에 대한 권한을 제대로 확인하지 않아 생기는 문제입니다. 문서의 존재를 숨겨도 권한 검사는 필요합니다.'},
+ {tab:'SQL 인젝션 · 입력 처리',title:'검색어와 데이터베이스 명령은 어떻게 구분할까?',desc:'따옴표가 들어간 책 제목과 일반 검색어를 비교하세요. 같은 입력을 서버가 처리하는 방식에 따라 결과가 달라집니다.',field:'가상 도서 검색',choices:["따옴표 포함 · O'Brien",'일반 검색 · Ocean','검색 결과 없음 · Moon'],policies:['문자열 결합 모형','매개변수로 값 분리','값 분리 + 최소 조회 권한'],tip:'SQL 인젝션은 데이터가 명령의 일부로 해석될 때 생길 수 있습니다. 매개변수는 명령 구조와 입력값을 분리합니다. 따옴표 자체는 정상 문자이며 오류만으로 취약점을 확정할 수 없습니다.'}
+]
+const names=['요청 전송','서버 검사','결과 예측','응답 도착']
+const prompts=[
+ ['로그인 성공','로그인 거절','문서가 열림'],
+ ['문서가 열림','권한 없음','문서를 찾을 수 없음'],
+ ['책을 찾음','검색 결과 0권','검색 처리 오류']
+]
+// 각 단계의 함수가 실제로 사용한 결과를 화면에 표시합니다.
+function request(m,c){
+ const path=['/session','/documents/'+['blue','green','public'][c],'/catalog/search'][m]
+ const method=m===1?'GET':'POST'
+ const body=m===0?{user:c===2?'guest-demo':'student-demo',password:'[가림]'}
+   :m===2?{title:["O'Brien",'Ocean','Moon'][c]}:null
+ const header=body?'Content-Type: application/json':'Cookie: session=[가림]'
+ return method+' '+path+' HTTP/1.1\nHost: school.example\n'+header+
+   (body?'\n\n'+JSON.stringify(body,null,2):'\n')
+}
+function loginCheck(c,p){
+ const success=c===1
+ const message=success?'로그인 성공':p>0?'로그인 정보를 확인하세요':
+   c===2?'계정이 없습니다':'비밀번호가 다릅니다'
+ return {code:success?200:401,answer:success?0:1,data:{message},
+   audit:p===2?'인증 결과 기록':'기록 생략'}
+}
+function documentCheck(c,p){
+ const allowed=c!==0||p===0
+ if(allowed){
+   return {code:200,answer:0,data:{title:['다른 학생의 노트','내 노트','학교 소식'][c]}}
+ }
+ if(p===2)return {code:404,answer:2,data:{message:'문서를 찾을 수 없습니다'}}
+ return {code:403,answer:1,data:{message:'열람 권한이 없습니다'}}
+}
+function bookCheck(c,p){
+ // 실제 SQL을 실행하지 않고, 정해진 사례의 결과만 계산합니다.
+ if(c===0&&p===0)return {code:500,answer:2,data:{message:'검색 처리 오류'}}
+ const books=c===2?[]:[["O'Brien",'Ocean'][c]]
+ return {code:200,answer:books.length?0:1,data:{books},limited:p===2}
+}
+function predict(pick,result){
+ return pick===result.answer
+}
+function response(m,result){
+ const code=result.code
+ const reason={200:'OK',401:'Unauthorized',403:'Forbidden',404:'Not Found',500:'Internal Server Error'}
+ const cookie=m===0&&code===200?'Set-Cookie: session=[가림]; Secure; HttpOnly\n':''
+ const challenge=code===401?'WWW-Authenticate: Demo realm="school"\n':''
+ return 'HTTP/1.1 '+code+' '+reason[code]+'\n'+cookie+challenge+
+   'Content-Type: application/json\n\n'+JSON.stringify(result.data,null,2)
+}
+const checks=[loginCheck,documentCheck,bookCheck]
+let m=0,c=0,level=1,pos=0,run=null
+const wins=new Set(),records=[]
+function scoreboard(){
+ $('track').innerHTML=Array.from({length:9},(_,i)=>'<i class="'+(wins.has(i)?'won':'')+'"></i>').join('')
+ $('score').textContent=wins.size===9?'★ 전체 완료':'★ '+wins.size+' / 9'
+ $('tabs').innerHTML=labs.map((l,i)=>`<button class="${i===m?'active':''}" onclick="m=${i};c=0;resetRound()">0${i+1}　${l.tab}</button>`).join('')
+ $('choices').innerHTML=labs[m].choices.map((x,i)=>`<button aria-pressed="${i===c}" class="${i===c?'picked':''}" onclick="c=${i};resetRound()"><span>${wins.has(m*3+i)?'✓':'ABC'[i]}</span>${x}</button>`).join('')
+}
+function resetRound(){
+ run=null;pos=0;$('lab').hidden=true;$('codebox').hidden=true;$('raw').open=false
+ const l=labs[m];scoreboard()
+ $('tag').textContent='사건 0'+(m+1)+'　/　'+l.tab
+ $('title').textContent=l.title;$('goal').textContent=l.desc
+ $('policy').textContent='적용 중 · '+l.policies[level]
+ $('hint').textContent='응답을 맞히면 상황마다 별을 하나씩 받아요.'
+ notes()
+}
+function begin(){
+ run={m,c,p:level,req:request(m,c),pick:null,done:false}
+ $('lab').hidden=false;go(0);$('lab').scrollIntoView({behavior:'smooth',block:'nearest'})
+}
+function advance(){
+ if(pos===3){level=(level+1)%3;$('level').selectedIndex=level;resetRound();begin();return}
+ go(pos+1)
+}
+function go(n){
+ if(n<0||n>3||n===3&&run.pick===null)return
+ pos=n
+ if(n>=1&&!run.result)run.result=checks[m](c,level)
+ if(n===3&&!run.done){
+   run.res=response(m,run.result);run.done=true;run.id=records.length+1
+   records.unshift(run);if(run.correct)wins.add(m*3+c)
+   scoreboard();notes()
+ }
+ draw()
+}
+function choose(i){
+ if(run.pick!==null)return
+ run.pick=i;run.correct=predict(i,run.result);go(3)
+}
+function draw(){
+ const e=run,r=e.result,l=labs[m]
+ $('route').innerHTML=names.map((v,i)=>`<button ${i>pos+1||i===3&&e.pick===null?'disabled':''} class="${i===pos?'now':i<pos?'past':''}" onclick="go(${i})">${i+1}. ${v}</button>`).join('<small>→</small>')
+ $('stage').textContent=names[pos]+'　·　'+l.choices[c]+' / '+levels[level]
+ const first=['브라우저가 가상 계정 정보와 비밀번호를 담아 로그인을 요청합니다. 화면에서는 비밀번호를 가렸어요.','브라우저가 문서의 주소와 로그인 상태를 알려 주는 쿠키를 보냅니다.','브라우저가 찾고 싶은 책 제목을 검색창에서 받아 서버로 보냅니다.'][m]
+ const second=[['서버가 계정과 비밀번호를 확인해 실패 원인을 따로 알려줍니다.','서버가 계정과 비밀번호를 확인하고, 실패할 때는 같은 안내 문구를 사용합니다.','실패 문구를 통일하고 비밀번호를 제외한 인증 결과만 기록합니다.'],['로그인 여부만 확인해요. 문서 소유자는 확인하지 않습니다.','서버가 문서 주인과 공개 범위를 확인합니다. 권한이 없으면 열람을 거절해요.','권한이 없으면 문서가 있는지도 알려주지 않습니다.'],['입력값과 검색 명령을 합치는 모형입니다. 이 예시에서는 제목의 따옴표가 명령 구조에 영향을 줄 수 있어요.','검색 방법을 미리 정하고 제목은 별개의 값으로 전달합니다.','제목을 값으로 분리하고 검색 계정이 공개 도서 목록만 읽도록 제한합니다.']][m][level]
+ $('story').textContent=pos===0?first:pos===1?second:pos===2?'브라우저에는 어떤 결과가 돌아올까요?':(e.correct?'정답이에요! ':'다시 살펴볼까요? ')+r.code+' · '+prompts[m][r.answer]
+ $('answers').innerHTML=pos===2?prompts[m].map((v,i)=>`<button ${e.pick!==null?'disabled':''} onclick="choose(${i})">${v}</button>`).join(''):''
+ $('feedback').textContent=pos===3?'내 예상 · '+prompts[m][e.pick]+'　｜　'+(m===1&&c===0&&!level?'요청은 성공했지만 비공개 자료가 노출됐어요. ':m===0?r.data.message+' · '+r.audit+'. ':'')+l.tip:''
+ $('back').disabled=pos===0;$('next').hidden=pos===2&&e.pick===null
+ $('next').textContent=pos===3?levels[(level+1)%3]+' 수준으로 재도전 →':names[pos+1]+' →'
+ $('req').textContent=e.req;$('res').textContent=pos===3?e.res:'아직 응답이 도착하지 않았어요.'
+ $('source').textContent=[request,checks[m],predict,response][pos].toString()
+ $('values').textContent='m = '+m+' ('+l.tab+') · c = '+c+' ('+l.choices[c]+') · p = '+level+' ('+levels[level]+')'+(pos===2&&e.pick===null?' · 선택하면 predict가 실행됩니다.':pos===3?' · result.code = '+r.code+' · 아래는 응답을 만드는 함수입니다.':'')
+ $('toggle').textContent=$('codebox').hidden?'〈/〉 실행 코드 보기':'코드 접기'
+}
+function showCode(){$('codebox').hidden=!$('codebox').hidden;draw()}
+function notes(){
+ const a=records.filter(x=>x.m===m),b=a.filter(x=>x.c===c),last=b[0],other=b.find(x=>x.p!==last.p)
+ $('count').textContent=a.length+'건'
+ $('compare').textContent=other?levels[other.p]+' '+other.result.code+' → '+levels[last.p]+' '+last.result.code+' · '+(other.res===last.res?'응답은 같아요. 두 수준의 서버 검사 과정을 비교해 보세요.':'같은 상황에서 응답이 달라졌어요. 아래 기록을 펼쳐 비교하세요.'):'같은 상황을 다른 보안 수준으로 조사하면 결과를 비교할 수 있어요.'
+ $('list').innerHTML=a.map(x=>`<details><summary>#${x.id}　${labs[m].choices[x.c]} · ${levels[x.p]} · ${x.result.code}　${x.correct?'★':'복습'}</summary><pre id="log${x.id}"></pre></details>`).join('')
+ a.forEach(x=>$('log'+x.id).textContent=report(x))
+}
+function report(x){return [labs[x.m].tab,labs[x.m].choices[x.c],labs[x.m].policies[x.p],'내 예상 · '+prompts[x.m][x.pick],'결과 · '+prompts[x.m][x.result.answer],x.req,x.res].join('\n\n')}
+function save(){
+ if(!records.length){$('compare').textContent='조사를 한 번 완료하면 기록을 저장할 수 있어요.';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+records.map(report).join('\n\n────────────\n\n')],{type:'text/plain;charset=utf-8'}));a.download='ShieldLab-조사노트.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+resetRound()
+</script></html>
